@@ -1,0 +1,33 @@
+apiVersion: 1
+
+contactPoints:
+  - orgId: 1
+    name: kerlix-secops-tg
+    receivers:
+      - uid: kerlix_tg_receiver
+        type: telegram
+        disableResolveMessage: false
+        settings:
+          bottoken: ${TG_BOT_TOKEN}
+          chatid: ${TG_CHAT_ID}
+          parse_mode: HTML
+          message: |
+            <b>[KERLIX ALERT] {{ .Status | toUpper }}</b>
+            {{ range .Alerts }}
+            <b>Rule:</b> {{ .Labels.alertname }}
+            <b>Severity:</b> {{ .Labels.severity }}
+            <b>Summary:</b> {{ .Annotations.summary }}
+            <b>Detail:</b> {{ .Annotations.description }}
+            {{ end }}
+
+policies:
+  - orgId: 1
+    receiver: kerlix-secops-tg
+    group_by: ["alertname", "severity"]
+    group_wait: 15s
+    group_interval: 5m
+    repeat_interval: 2h
+    routes:
+      - receiver: kerlix-secops-tg
+        object_matchers:
+          - ["severity", "=", "critical"]
