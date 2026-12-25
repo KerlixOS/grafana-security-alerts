@@ -25,7 +25,7 @@ groups:
               to: 0
             datasourceUid: kerlix-loki
             model:
-              expr: 'sum(count_over_time({job="auth_logs"} |= "Failed" [5m]))'
+              expr: 'sum(count_over_time({job="auth_logs"} |~ "Failed (password|publickey)|Invalid user|Connection closed by authenticating user" [5m]))'
               queryType: instant
               refId: A
           - refId: B
