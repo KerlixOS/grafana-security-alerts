@@ -43,7 +43,7 @@ Rules are provisioned automatically from `provisioning/alerting/alert-rules.yaml
 
 ```promql
 # 1. SSH Brute-Force (Loki LogQL)
-sum(count_over_time({job="auth_logs"} |= "Failed" [5m])) > 10
+expr: 'sum(count_over_time({job="auth_logs"} |~ "Failed (password|publickey)|Invalid user|Connection closed by authenticating user" [5m]))'
 
 # 2. Disk Usage > 85% (PromQL)
 (1 - (node_filesystem_avail_bytes{fstype!~"tmpfs|overlay|squashfs"} / node_filesystem_size_bytes{fstype!~"tmpfs|overlay|squashfs"})) * 100 > 85
